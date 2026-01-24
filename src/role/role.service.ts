@@ -4,7 +4,6 @@ import type { RoleRepository } from './role.repository';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { Role } from './role.entity';
-import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class RoleService {
@@ -14,13 +13,10 @@ export class RoleService {
   ) {}
 
   async create(createRoleDto: CreateRoleDto): Promise<Role> {
-    const role = new Role({
-      id: uuidv4(),
-      name: createRoleDto.name,
-      description: createRoleDto.description,
-      createdAt: new Date(),
+    return this.roleRepository.create({
+      ...createRoleDto,
+      description: createRoleDto.description ?? null,
     });
-    return this.roleRepository.create(role);
   }
 
   async findAll(): Promise<Role[]> {

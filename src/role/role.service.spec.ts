@@ -35,11 +35,47 @@ describe('RoleService', () => {
   describe('create', () => {
     it('should create a role', async () => {
       const dto = { name: 'Test', description: 'desc' };
-      const result = new Role({ id: '1', ...dto, createdAt: new Date(), updatedAt: new Date() });
-      mockRoleRepository.create.mockResolvedValue(result);
+      const expectedResult = new Role({
+        id: '1',
+        ...dto,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
 
-      expect(await service.create(dto)).toEqual(result);
-      expect(mockRoleRepository.create).toHaveBeenCalled();
+      mockRoleRepository.create.mockResolvedValue(expectedResult);
+
+      const result = await service.create(dto);
+
+      expect(result).toEqual(expectedResult);
+      expect(mockRoleRepository.create).toHaveBeenCalledWith({
+        ...dto,
+        description: dto.description,
+      });
+    });
+  });
+
+  describe('findAll', () => {
+    it('should return an array of roles', async () => {
+      const result = [new Role({ id: '1', name: 'Test' })];
+      mockRoleRepository.findAll.mockResolvedValue(result);
+
+      expect(await service.findAll()).toEqual(result);
+    });
+  });
+
+  describe('findOne', () => {
+    it('should return a role by id', async () => {
+      const result = new Role({ id: '1', name: 'Test' });
+      mockRoleRepository.findById.mockResolvedValue(result);
+
+      expect(await service.findOne('1')).toEqual(result);
+    });
+
+    it('should throw NotFoundException if role not found', async () => {
+      mockRoleRepository.findById.mockResolvedValue(null);
+      await expect(service.findOne('1')).rejects.toThrow(
+        'Role with ID 1 not found',
+      );
     });
   });
 });

@@ -7,13 +7,13 @@ import { Role } from '../role.entity';
 export class PrismaRoleRepository implements RoleRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(role: Role): Promise<Role> {
+  async create(
+    role: Omit<Role, 'id' | 'createdAt' | 'updatedAt'>,
+  ): Promise<Role> {
     const created = await this.prisma.role.create({
       data: {
-        id: role.id,
         name: role.name,
         description: role.description,
-        createdAt: role.createdAt, // usually handled by db default but we can pass it
       },
     });
     return new Role(created);
@@ -21,7 +21,7 @@ export class PrismaRoleRepository implements RoleRepository {
 
   async findAll(): Promise<Role[]> {
     const roles = await this.prisma.role.findMany();
-    return roles.map((r) => new Role(r));
+    return roles.map((r: Role) => new Role(r));
   }
 
   async findById(id: string): Promise<Role | null> {
