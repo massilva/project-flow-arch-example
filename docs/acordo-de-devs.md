@@ -4,36 +4,56 @@ Este documento descreve os padrões e boas práticas adotados no módulo `projec
 
 ## Arquitetura e Organização
 
-O projeto segue uma estrutura baseada em módulos do NestJS, inspirada em arquitetura limpa/hexagonal, onde cada "feature" possui seu próprio diretório.
+O projeto adota padrões de arquitetura para separar responsabilidades. Atualmente, coexistem dois modelos (evolução histórica):
 
-### Estrutura de Diretórios (Exemplo: Role)
+1.  **Arquitetura em Camadas (Ex: Módulo Role)**: Separação simples em Controller, Service e Repository.
+2.  **Arquitetura Hexagonal (Ex: Módulo Project)**: Separação estrita em camadas de Domínio, Aplicação, Infraestrutura e Apresentação, focado em UseCases.
 
-```
-src/role/
-├── dto/                    # Data Transfer Objects (Entrada/Saída de API)
-├── infrastructure/         # Implementações concretas (Ex: Prisma Repository)
-├── role.controller.ts      # Camada de Apresentação (HTTP)
-├── role.service.ts         # Camada de Aplicação/Domínio (Regras de Negócio)
-├── role.entity.ts          # Entidade de Domínio
-├── role.repository.ts      # Interface do Repositório (Porta de Saída)
-└── role.module.ts          # Definição do Módulo NestJS
-```
+### Módulo Role (Camadas Simplificado)
+*   **Ideal para**: CRUDs simples, tabelas auxiliares.
+*   **Estrutura**:Controller -> Service -> Repository. O Service contém a lógica de negócio.
 
-### Fluxo de Dados
+### Módulo Project (Arquitetura Hexagonal)
+*   **Ideal para**: Core business, regras de negócio complexas, fluxos críticos.
+*   **Estrutura**:
+    *   **Domain**: Entidades puras e Interfaces de Repositório. Nada de frameworks.
+    *   **Application**: Contém os **UseCases** (Casos de Uso). Cada ação do sistema é um UseCase que implementa a interface `UseCase<Input, Output>`.
+        *   Ex: `CreateProjectUseCase`, `ListProjectsUseCase`.
+    *   **Infrastructure**: Implementações concretas (PrismaRepository, Mappers). Converte objetos do banco para Domínio.
+    *   **Presentation**: Controllers e DTOs de entrada da API. Invoca os UseCases.
+
+### Guia de Implementação (Hexagonal)
+
+1.  **Comece pelo Domínio**: Defina a Entidade e a Interface do Repositório.
+2.  **Crie o UseCase**: Implemente a lógica de negócio na camada `application`. Ele deve depender apenas da interface do repositório (Inversão de Dependência).
+3.  **Implemente a Infraestrutura**: Crie o Repositório do Prisma e os Mappers.
+4.  **Conecte na Apresentação**: Crie o Controller que recebe o DTO, chama o UseCase e retorna a resposta.
+
+### Comparativo: Role vs Project
+
+| Característica | Módulo Role (Camadas) | Módulo Project (Hexagonal) |
+| :--- | :--- | :--- |
+| **Complexidade** | Baixa | Média/Alta |
+| **Lógica** | No Service (métodos agrupados) | Nos UseCases (classes isoladas) |
+| **Dependências** | Service acoplado a Frameworks (opcional) | UseCase puro (sem NestJS/Prisma) |
+| **Testabilidade** | Testar Service (mock Repo) | Testar UseCase unitariamente |
+| **Manutenibilidade** | Fácil para código pequeno | Melhora com o crescimento do app |
+
+## Fluxo de Dados
 
 1.  **Controller**: Recebe a requisição HTTP e um DTO.
-    *   *Responsabilidade*: Validação inicial (via Pipes/DTO), conversão de parâmetros e chamada do Service.
+    *   *Responsabilidade*: Validação inicial (via Pipes/DTO), conversão de parâmetros e chamada do Service/UseCase.
     *   *Não deve*: Conter regras de negócio complexas ou acessar o banco diretamente.
     *   *Uso de DTOs*: Use validações (`class-validator`) e mensagens de erro em PT-BR.
-2.  **Service**: Recebe DTOs ou dados primitivos do Controller.
+2.  **Service / UseCase**: Recebe DTOs ou dados primitivos.
     *   *Responsabilidade*: Executar as regras de negócio.
     *   *Abstração*: Não gera IDs ou timestamps manualmente se o banco puder fazer isso.
-    *   *Dependência*: Depende da interface (`RoleRepository`), não da implementação concreta.
+    *   *Dependência*: Depende da interface (`Repository`), não da implementação concreta.
 3.  **Repository Interface**: Contrato que define como os dados são persistidos/recuperados.
     *   *Responsabilidade*: Desacoplar o domínio da tecnologia de banco de dados.
 4.  **Repository Implementation (Prisma)**: Implementa o contrato usando Prisma ORM.
     *   *Responsabilidade*: Conversão entre Entidade de Domínio e Modelo do Banco (Prisma Client).
-    *   *Atenção*: Evite retornar tipos do Prisma diretamente para o Service; mapeie sempre para a Entidade de Domínio. Evite tipos `any`.
+    *   *Atenção*: Evite retornar tipos do Prisma diretamente; mapeie sempre para a Entidade de Domínio. Evite tipos `any`.
 
 ## Boas Práticas Adotadas
 
@@ -41,32 +61,21 @@ src/role/
 *   Use `class-validator` para todas as entradas.
 *   Defina limites claros (`@MaxLength`).
 *   **Mensagens claras em PT-BR**: Configure a propriedade `message` nos decorators.
-    ```typescript
-    @IsNotEmpty({ message: 'O nome não pode ser vazio' })
-    ```
 
 ### 2. Tratamento de IDs e Datas
-*   Deixe o banco de dados (ou a camada de persistência) gerenciar a criação de UUIDs e Timestamps (`createdAt`, `updatedAt`).
-*   O Service não deve instanciar valores que são responsabilidade da infraestrutura, a menos que seja uma regra de negócio explícita.
+*   Deixe o banco de dados (ou a camada de persistência) gerenciar a criação de UUIDs e Timestamps.
 
 ### 3. Testes
 Os testes são cidadãos de primeira classe neste projeto.
 
 #### Unitários (`.spec.ts`)
-*   Focam no **Service**.
-*   **Mocks**: O Repositório deve ser sempre mockado.
-*   **Cobertura**: Teste o caminho feliz (`success`) e os caminhos de erro/exceção (`NotFound`, `Validation`).
-*   Evite `any` nos mocks; defina o comportamento esperado explicitamente.
+*   **UseCases**: Teste a regra de negócio isolada. Mocke o repositório.
+*   **Cobertura**: Teste caminho feliz e exceções.
 
 #### End-to-End (`.e2e-spec.ts`)
-*   Focam no **Controller** e na integração com o banco (via Docker/Container de teste).
-*   Verificam se a API responde conforme contrato (status code, corpo da resposta).
-*   Testam validações de entrada (ex: enviar campo vazio e esperar erro 400 com mensagem correta).
+*   **Controller**: Teste a integração da rota, validação de entrada (HTTP 400) e persistência no banco de teste.
 
 ### 4. Código Limpo
-*   Variáveis e métodos em inglês (padrão de código).
-*   Comentários apenas se o "porquê" não for óbvio pelo código. Evite comentários redundantes ("cria um usuário").
 *   Commits semânticos em Inglês (`feat:`, `fix:`, `chore:`, `refactor:`).
-
 ---
 Este acordo é um documento vivo. Sugestões de melhoria devem ser discutidas com a equipe e consolidadas através de Pull Requests.
