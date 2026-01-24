@@ -1,16 +1,18 @@
+/* eslint-disable @typescript-eslint/unbound-method */
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../prisma.service';
 import { ProjectRepository } from '../../domain/repositories/project.repository';
-import { Project } from '../../domain/entities/project.entity';
+import {
+  Project,
+  CreateProjectProps,
+} from '../../domain/entities/project.entity';
 import { ProjectMapper } from '../mappers/project.mapper';
 
 @Injectable()
 export class PrismaProjectRepository implements ProjectRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(
-    project: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>,
-  ): Promise<Project> {
+  async create(project: CreateProjectProps): Promise<Project> {
     const created = await this.prisma.project.create({
       data: {
         name: project.name,

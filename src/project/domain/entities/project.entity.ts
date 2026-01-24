@@ -1,3 +1,9 @@
+export interface CreateProjectProps {
+  name: string;
+  type: string | null;
+  status: string | null;
+}
+
 export class Project {
   id: string;
   name: string;

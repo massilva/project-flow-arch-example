@@ -1,9 +1,7 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { UseCase } from '../../shared/application/use-case.interface';
-import {
-  PROJECT_REPOSITORY,
-  ProjectRepository,
-} from '../../domain/repositories/project.repository';
+import { UseCase } from '../../../shared/application/use-case.interface';
+import { PROJECT_REPOSITORY } from '../../domain/repositories/project.repository';
+import type { ProjectRepository } from '../../domain/repositories/project.repository';
 
 @Injectable()
 export class DeleteProjectUseCase implements UseCase<string, void> {

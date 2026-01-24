@@ -1,9 +1,7 @@
-import { Project } from '../entities/project.entity';
+import { Project, CreateProjectProps } from '../entities/project.entity';
 
 export interface ProjectRepository {
-  create(
-    project: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>,
-  ): Promise<Project>;
+  create(project: CreateProjectProps): Promise<Project>;
   findAll(): Promise<Project[]>;
   findById(id: string): Promise<Project | null>;
   update(id: string, project: Partial<Project>): Promise<Project>;

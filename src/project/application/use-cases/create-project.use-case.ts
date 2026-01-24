@@ -1,10 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { UseCase } from '../../shared/application/use-case.interface';
 import { Project } from '../../domain/entities/project.entity';
-import {
-  PROJECT_REPOSITORY,
-  ProjectRepository,
-} from '../../domain/repositories/project.repository';
+import { PROJECT_REPOSITORY } from '../../domain/repositories/project.repository';
+import type { ProjectRepository } from '../../domain/repositories/project.repository';
+import { UseCase } from '../../../shared/application/use-case.interface';
 
 export interface CreateProjectInput {
   name: string;

@@ -1,3 +1,8 @@
+export interface CreateRoleProps {
+  name: string;
+  description: string | null;
+}
+
 export class Role {
   id: string;
   name: string;

@@ -1,7 +1,7 @@
-import { Role } from './role.entity';
+import { CreateRoleProps, Role } from './role.entity';
 
 export interface RoleRepository {
-  create(role: Omit<Role, 'id' | 'createdAt' | 'updatedAt'>): Promise<Role>;
+  create(role: CreateRoleProps): Promise<Role>;
   findAll(): Promise<Role[]>;
   findById(id: string): Promise<Role | null>;
   update(id: string, role: Partial<Role>): Promise<Role>;

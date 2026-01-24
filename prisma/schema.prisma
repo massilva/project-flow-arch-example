@@ -8,12 +8,12 @@ datasource db {
 }
 
 model Role {
-  id          String   @id @default(uuid())
-  name        String   @unique
+  id          String  @id @default(uuid())
+  name        String  @unique
   description String?
-  
-  updatedAt   DateTime @updatedAt
-  createdAt   DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
 }
 
 model Project {

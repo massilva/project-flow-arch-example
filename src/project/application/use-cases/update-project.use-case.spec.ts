@@ -1,20 +1,25 @@
+/* eslint-disable @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   UpdateProjectUseCase,
   UpdateProjectInput,
 } from './update-project.use-case';
 import { PROJECT_REPOSITORY } from '../../domain/repositories/project.repository';
+import type { ProjectRepository } from '../../domain/repositories/project.repository';
 import { Project } from '../../domain/entities/project.entity';
 import { NotFoundException } from '@nestjs/common';
 
 describe('UpdateProjectUseCase', () => {
   let useCase: UpdateProjectUseCase;
-  let repositoryMock: any;
+  let repositoryMock: jest.Mocked<ProjectRepository>;
 
   beforeEach(async () => {
     repositoryMock = {
+      create: jest.fn(),
+      findAll: jest.fn(),
       findById: jest.fn(),
       update: jest.fn(),
+      delete: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({

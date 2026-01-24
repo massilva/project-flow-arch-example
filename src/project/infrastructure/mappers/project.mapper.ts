@@ -6,8 +6,8 @@ export class ProjectMapper {
     return new Project({
       id: prismaProject.id,
       name: prismaProject.name,
-      type: prismaProject.type,
-      status: prismaProject.status,
+      type: prismaProject.type ?? undefined,
+      status: prismaProject.status ?? undefined,
       createdAt: prismaProject.createdAt,
       updatedAt: prismaProject.updatedAt,
     });
