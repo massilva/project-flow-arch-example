@@ -30,7 +30,7 @@ describe('LoginUseCase', () => {
           provide: JwtService,
           useValue: {
             signAsync: jest.fn().mockResolvedValue('mocked_token'),
-          },
+          } as unknown as JwtService,
         },
         {
           provide: USER_REPOSITORY,
@@ -41,7 +41,9 @@ describe('LoginUseCase', () => {
 
     useCase = module.get<LoginUseCase>(LoginUseCase);
     hashService = module.get<HashService>(HashService);
-    jwtService = module.get<JwtService>(JwtService);
+    jwtService = module.get<JwtService>(
+      JwtService,
+    ) as unknown as jest.Mocked<JwtService>;
   });
 
   it('should be defined', () => {
