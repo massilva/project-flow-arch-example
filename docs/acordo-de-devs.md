@@ -77,5 +77,39 @@ Os testes são cidadãos de primeira classe neste projeto.
 
 ### 4. Código Limpo
 *   Commits semânticos em Inglês (`feat:`, `fix:`, `chore:`, `refactor:`).
+
+## Padronização de CRUD (Herança de Controller)
+
+Para reduzir boilerplate e garantir consistência na paginação e ordenação, adotamos o padrão de herança para operações de CRUD.
+
+### Estrutura Base
+- **BaseCrudController**: Localizado em `src/shared/presentation/controllers/`, provê os endpoints padrão (`GET`, `POST`, `GET :id`, `PATCH :id`, `DELETE :id`).
+- **PaginationQueryDto**: DTO padrão para listagem com os seguintes valores default:
+  - `page`: 1
+  - `limit`: 20
+  - `sortBy`: 'createdAt'
+  - `orderBy`: 'desc'
+- **CrudService**: Interface que deve ser implementada pelo Service para ser compatível com o controller base.
+
+### Como usar
+
+1.  **Implemente a Interface no Service**:
+    ```typescript
+    export class MyService implements CrudService<Entity, CreateDto, UpdateDto> { ... }
+    ```
+2.  **Estenda o Controller Base**:
+    ```typescript
+    @ApiTags('items')
+    @Controller('items')
+    export class MyController extends BaseCrudController<Entity, CreateDto, UpdateDto> {
+      constructor(private readonly myService: MyService) {
+        super(myService);
+      }
+    }
+    ```
+
+### Casos Especiais (Arquitetura Hexagonal)
+Para módulos que utilizam UseCases (como o módulo `Project`), deve-se criar um **CRUD Service Wrapper** que encapsula a chamada dos UseCases individuais, permitindo assim o uso da herança no Controller sem quebrar o isolamento dos UseCases. Veja o `ProjectCrudService` como exemplo.
+
 ---
 Este acordo é um documento vivo. Sugestões de melhoria devem ser discutidas com a equipe e consolidadas através de Pull Requests.

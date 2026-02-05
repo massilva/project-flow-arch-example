@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/unbound-method */
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../prisma.service';
 import { ProjectRepository } from '../../domain/repositories/project.repository';
@@ -7,6 +6,7 @@ import {
   CreateProjectProps,
 } from '../../domain/entities/project.entity';
 import { ProjectMapper } from '../mappers/project.mapper';
+import { PaginationQueryDto } from '../../../shared/presentation/dto/pagination-query.dto';
 
 @Injectable()
 export class PrismaProjectRepository implements ProjectRepository {
@@ -23,9 +23,21 @@ export class PrismaProjectRepository implements ProjectRepository {
     return ProjectMapper.toDomain(created);
   }
 
-  async findAll(): Promise<Project[]> {
-    const projects = await this.prisma.project.findMany();
-    return projects.map(ProjectMapper.toDomain);
+  async findAll(query?: PaginationQueryDto): Promise<Project[]> {
+    const {
+      page = 1,
+      limit = 20,
+      sortBy = 'createdAt',
+      orderBy = 'desc',
+    } = query || {};
+    const projects = await this.prisma.project.findMany({
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: {
+        [sortBy]: orderBy,
+      },
+    });
+    return projects.map(ProjectMapper.toDomain.bind(this));
   }
 
   async findById(id: string): Promise<Project | null> {

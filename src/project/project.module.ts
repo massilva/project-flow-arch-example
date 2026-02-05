@@ -8,6 +8,7 @@ import { UpdateProjectUseCase } from './application/use-cases/update-project.use
 import { DeleteProjectUseCase } from './application/use-cases/delete-project.use-case';
 import { PrismaProjectRepository } from './infrastructure/repositories/prisma-project.repository';
 import { PROJECT_REPOSITORY } from './domain/repositories/project.repository';
+import { ProjectCrudService } from './application/project-crud.service';
 
 @Module({
   controllers: [ProjectController],
@@ -18,6 +19,7 @@ import { PROJECT_REPOSITORY } from './domain/repositories/project.repository';
     GetProjectUseCase,
     UpdateProjectUseCase,
     DeleteProjectUseCase,
+    ProjectCrudService,
     {
       provide: PROJECT_REPOSITORY,
       useClass: PrismaProjectRepository,

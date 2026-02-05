@@ -19,7 +19,12 @@ The API is documented via Swagger UI.
 
 - `POST /roles`: Create a new role.
   - Body: `{ "name": "PO", "description": "Product Owner" }`
-- `GET /roles`: List all roles.
+- `GET /roles`: List all roles with standardized pagination.
+  - Query Parameters (Optional):
+    - `page`: Page number (default: 1)
+    - `limit`: Items per page (default: 20)
+    - `sortBy`: Field to sort by (default: `createdAt`)
+    - `orderBy`: Sort direction (`asc` or `desc`, default: `desc`)
 - `GET /roles/:id`: Get a specific role.
 - `PATCH /roles/:id`: Update a role.
   - Body: `{ "description": "Updated Role" }`
