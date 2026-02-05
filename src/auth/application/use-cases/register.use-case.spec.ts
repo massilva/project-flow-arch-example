@@ -1,20 +1,23 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { RegisterUseCase } from './register.use-case';
-import { USER_REPOSITORY } from '../../domain/repositories/user.repository';
+import {
+  UserRepository,
+  USER_REPOSITORY,
+} from '../../domain/repositories/user.repository';
 import { HashService } from '../../infrastructure/services/hash.service';
 import { ConflictException } from '@nestjs/common';
-import { User } from '../../domain/entities/user.entity';
+import { User, UserProps } from '../../domain/entities/user.entity';
 
 describe('RegisterUseCase', () => {
   let useCase: RegisterUseCase;
-  let userRepository: any;
-  let hashService: HashService;
+  let userRepository: jest.Mocked<UserRepository>;
 
   beforeEach(async () => {
     userRepository = {
       findByEmail: jest.fn(),
       create: jest.fn(),
-    };
+      findById: jest.fn(),
+    } as unknown as jest.Mocked<UserRepository>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -28,7 +31,6 @@ describe('RegisterUseCase', () => {
     }).compile();
 
     useCase = module.get<RegisterUseCase>(RegisterUseCase);
-    hashService = module.get<HashService>(HashService);
   });
 
   it('should be defined', () => {
@@ -43,8 +45,8 @@ describe('RegisterUseCase', () => {
     };
 
     userRepository.findByEmail.mockResolvedValue(null);
-    userRepository.create.mockImplementation(
-      (data) => new User({ id: '1', ...data }),
+    userRepository.create.mockImplementation((data) =>
+      Promise.resolve(new User({ id: '1', ...data } as UserProps)),
     );
 
     const result = await useCase.execute(props);
@@ -52,6 +54,7 @@ describe('RegisterUseCase', () => {
     expect(result).toBeInstanceOf(User);
     expect(result.email).toBe(props.email);
     expect(result.password).not.toBe(props.password); // Should be hashed
+    // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(userRepository.create).toHaveBeenCalled();
   });
 
@@ -62,7 +65,8 @@ describe('RegisterUseCase', () => {
       name: 'Existing User',
     };
 
-    userRepository.findByEmail.mockResolvedValue({ id: '1' });
+    const existingUser = new User({ id: '1', ...props } as UserProps);
+    userRepository.findByEmail.mockResolvedValue(existingUser);
 
     await expect(useCase.execute(props)).rejects.toThrow(ConflictException);
   });

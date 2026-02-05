@@ -9,6 +9,15 @@ import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { IS_PUBLIC_KEY } from '../../../shared/presentation/decorators/public.decorator';
 
+interface TokenPayload {
+  sub: string;
+  email: string;
+}
+
+interface RequestWithUser extends Request {
+  user?: TokenPayload;
+}
+
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
@@ -21,22 +30,24 @@ export class AuthGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
+
     if (isPublic) {
       return true;
     }
 
-    const request = context.switchToHttp().getRequest();
+    const request = context.switchToHttp().getRequest<RequestWithUser>();
     const token = this.extractTokenFromHeader(request);
+
     if (!token) {
       throw new UnauthorizedException();
     }
+
     try {
-      const payload = await this.jwtService.verifyAsync(token, {
+      const payload = await this.jwtService.verifyAsync<TokenPayload>(token, {
         secret: process.env.JWT_SECRET,
       });
-      // 💡 We're assigning the payload to the request object here
-      // so that we can access it in our route handlers
-      request['user'] = payload;
+
+      request.user = payload;
     } catch {
       throw new UnauthorizedException();
     }

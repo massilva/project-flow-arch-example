@@ -1,21 +1,26 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { LoginUseCase } from './login.use-case';
-import { USER_REPOSITORY } from '../../domain/repositories/user.repository';
+import {
+  UserRepository,
+  USER_REPOSITORY,
+} from '../../domain/repositories/user.repository';
 import { HashService } from '../../infrastructure/services/hash.service';
 import { JwtService } from '@nestjs/jwt';
 import { UnauthorizedException } from '@nestjs/common';
-import { User } from '../../domain/entities/user.entity';
+import { User, UserProps } from '../../domain/entities/user.entity';
 
 describe('LoginUseCase', () => {
   let useCase: LoginUseCase;
-  let userRepository: any;
+  let userRepository: jest.Mocked<UserRepository>;
   let hashService: HashService;
-  let jwtService: JwtService;
+  let jwtService: jest.Mocked<JwtService>;
 
   beforeEach(async () => {
     userRepository = {
       findByEmail: jest.fn(),
-    };
+      findById: jest.fn(),
+      create: jest.fn(),
+    } as unknown as jest.Mocked<UserRepository>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -55,7 +60,7 @@ describe('LoginUseCase', () => {
       email: input.email,
       password: hashedPassword,
       name: 'Test User',
-    });
+    } as UserProps);
 
     userRepository.findByEmail.mockResolvedValue(user);
 
@@ -63,6 +68,7 @@ describe('LoginUseCase', () => {
 
     expect(result).toHaveProperty('access_token');
     expect(result.user.email).toBe(input.email);
+    // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(jwtService.signAsync).toHaveBeenCalled();
   });
 
@@ -80,7 +86,7 @@ describe('LoginUseCase', () => {
       email: 'test@example.com',
       password: 'hashed_password',
       name: 'Test User',
-    });
+    } as UserProps);
 
     userRepository.findByEmail.mockResolvedValue(user);
 

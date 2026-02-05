@@ -1,0 +1,55 @@
+name: Develop Branch CI
+
+on:
+  push:
+    branches: [ develop ]
+  pull_request:
+    branches: [ develop ]
+
+jobs:
+  build_and_test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    - name: Install pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 10
+        run_install: false
+
+    - name: Get pnpm store directory
+      shell: bash
+      run: |
+        echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+
+    - uses: actions/cache@v4
+      name: Setup pnpm cache
+      with:
+        path: ${{ env.STORE_PATH }}
+        key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+        restore-keys: |
+          ${{ runner.os }}-pnpm-store-
+
+    - name: Install dependencies
+      run: pnpm install
+
+    - name: Run Lint
+      run: pnpm lint
+
+    - name: Run Unit Tests
+      run: pnpm test
+
+    - name: Run E2E Tests
+      run: pnpm test:e2e
+      env:
+        DATABASE_URL: postgresql://postgres:password@localhost:5433/project_flow?schema=public
+        JWT_SECRET: test-secret-key-ci
+        # Note: In a real CI, you'd need a service container for PostgreSQL
+        # or mock the DB for E2E if possible, but for now this follows the request.

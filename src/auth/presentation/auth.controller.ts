@@ -41,7 +41,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Logout (client-side implementation)' })
   @ApiResponse({ status: 200, description: 'Successfully logged out' })
-  async logout() {
+  logout() {
     return { message: 'Successfully logged out' };
   }
 }
