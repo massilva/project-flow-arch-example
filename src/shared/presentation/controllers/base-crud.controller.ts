@@ -13,6 +13,7 @@ import {
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { PaginationQueryDto } from '../dto/pagination-query.dto';
 import { CrudService } from '../../application/crud-service.interface';
+import { Public } from '../decorators/public.decorator';
 
 export interface IBaseCrudController<T, CreateDto, UpdateDto> {
   create(createDto: CreateDto): Promise<T>;
@@ -46,6 +47,7 @@ export function BaseCrudController<T, CreateDto, UpdateDto>(
       return this.service.create(createDto);
     }
 
+    @Public()
     @Get()
     @ApiOperation({
       summary: `List all ${resourceName.toLowerCase()}s with pagination`,
