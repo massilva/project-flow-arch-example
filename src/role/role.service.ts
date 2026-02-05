@@ -4,9 +4,15 @@ import type { RoleRepository } from './role.repository';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { Role } from './role.entity';
+import { CrudService } from '../shared/application/crud-service.interface';
+import { PaginationQueryDto } from '../shared/presentation/dto/pagination-query.dto';
 
 @Injectable()
-export class RoleService {
+export class RoleService implements CrudService<
+  Role,
+  CreateRoleDto,
+  UpdateRoleDto
+> {
   constructor(
     @Inject(ROLE_REPOSITORY)
     private readonly roleRepository: RoleRepository,
@@ -19,8 +25,8 @@ export class RoleService {
     });
   }
 
-  async findAll(): Promise<Role[]> {
-    return this.roleRepository.findAll();
+  async findAll(query?: PaginationQueryDto): Promise<Role[]> {
+    return this.roleRepository.findAll(query);
   }
 
   async findOne(id: string): Promise<Role> {

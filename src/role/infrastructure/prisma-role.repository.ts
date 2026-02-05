@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma.service';
 import { RoleRepository } from '../role.repository';
 import { CreateRoleProps, Role } from '../role.entity';
+import { PaginationQueryDto } from '../../shared/presentation/dto/pagination-query.dto';
 
 @Injectable()
 export class PrismaRoleRepository implements RoleRepository {
@@ -17,9 +18,21 @@ export class PrismaRoleRepository implements RoleRepository {
     return new Role(created);
   }
 
-  async findAll(): Promise<Role[]> {
-    const roles = await this.prisma.role.findMany();
-    return roles.map((r: Role) => new Role(r));
+  async findAll(query?: PaginationQueryDto): Promise<Role[]> {
+    const {
+      page = 1,
+      limit = 20,
+      sortBy = 'createdAt',
+      orderBy = 'desc',
+    } = query || {};
+    const roles = await this.prisma.role.findMany({
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: {
+        [sortBy]: orderBy,
+      },
+    });
+    return roles.map((r: Partial<Role>) => new Role(r));
   }
 
   async findById(id: string): Promise<Role | null> {
@@ -31,10 +44,11 @@ export class PrismaRoleRepository implements RoleRepository {
     const updated = await this.prisma.role.update({
       where: { id },
       data: {
-        ...role,
+        name: role.name,
+        description: role.description,
       },
     });
-    return new Role(updated);
+    return new Role(updated as Partial<Role>);
   }
 
   async delete(id: string): Promise<void> {
