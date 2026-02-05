@@ -12,7 +12,7 @@ export class RoleController extends BaseCrudController<
   Role,
   CreateRoleDto,
   UpdateRoleDto
-> {
+>('Role') {
   constructor(private readonly roleService: RoleService) {
     super(roleService);
   }

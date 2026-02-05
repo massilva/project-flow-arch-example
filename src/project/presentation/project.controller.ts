@@ -12,7 +12,7 @@ export class ProjectController extends BaseCrudController<
   Project,
   CreateProjectDto,
   UpdateProjectDto
-> {
+>('Project') {
   constructor(private readonly projectCrudService: ProjectCrudService) {
     super(projectCrudService);
   }
