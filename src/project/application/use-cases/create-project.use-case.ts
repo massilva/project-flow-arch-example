@@ -28,3 +28,5 @@ export class CreateProjectUseCase implements UseCase<
     });
   }
 }
+
+export const CREATE_PROJECT_USE_CASE = 'CREATE_PROJECT_USE_CASE';

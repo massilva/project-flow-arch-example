@@ -19,15 +19,18 @@ O projeto adota padrões de arquitetura para separar responsabilidades. Atualmen
     *   **Domain**: Entidades puras e Interfaces de Repositório. Nada de frameworks.
     *   **Application**: Contém os **UseCases** (Casos de Uso). Cada ação do sistema é um UseCase que implementa a interface `UseCase<Input, Output>`.
         *   Ex: `CreateProjectUseCase`, `ListProjectsUseCase`.
+        *   **Importante**: Use Tokens de Injeção para registrar e injetar UseCases (ex: `CREATE_PROJECT_USE_CASE`), desacoplando a implementação da interface.
     *   **Infrastructure**: Implementações concretas (PrismaRepository, Mappers). Converte objetos do banco para Domínio.
-    *   **Presentation**: Controllers e DTOs de entrada da API. Invoca os UseCases.
+    *   **Presentation**: Controllers e DTOs de entrada da API. Invoca os UseCases injetados via Token.
 
 ### Guia de Implementação (Hexagonal)
 
 1.  **Comece pelo Domínio**: Defina a Entidade e a Interface do Repositório.
-2.  **Crie o UseCase**: Implemente a lógica de negócio na camada `application`. Ele deve depender apenas da interface do repositório (Inversão de Dependência).
+2.  **Crie o UseCase**: Implemente a lógica de negócio na camada `application`.
+    *   Ele deve depender apenas da interface do repositório (Inversão de Dependência).
+    *   Exporte uma `const TOKEN = 'TOKEN_NAME'` para injeção de dependência.
 3.  **Implemente a Infraestrutura**: Crie o Repositório do Prisma e os Mappers.
-4.  **Conecte na Apresentação**: Crie o Controller que recebe o DTO, chama o UseCase e retorna a resposta.
+4.  **Conecte na Apresentação**: Crie o Controller que recebe o DTO, chama o UseCase (injetado via Token com a interface `UseCase`) e retorna a resposta.
 
 ### Comparativo: Role vs Project
 

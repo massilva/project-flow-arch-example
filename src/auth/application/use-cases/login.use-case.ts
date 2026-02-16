@@ -56,3 +56,5 @@ export class LoginUseCase implements UseCase<LoginInput, LoginOutput> {
     };
   }
 }
+
+export const LOGIN_USE_CASE = 'LOGIN_USE_CASE';

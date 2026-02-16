@@ -19,3 +19,5 @@ export class GetProjectUseCase implements UseCase<string, Project> {
     return project;
   }
 }
+
+export const GET_PROJECT_USE_CASE = 'GET_PROJECT_USE_CASE';

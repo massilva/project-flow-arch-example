@@ -7,7 +7,7 @@ import { PaginationQueryDto } from '../../../shared/presentation/dto/pagination-
 
 @Injectable()
 export class ListProjectsUseCase implements UseCase<
-  PaginationQueryDto,
+  PaginationQueryDto | undefined,
   Project[]
 > {
   constructor(
@@ -19,3 +19,5 @@ export class ListProjectsUseCase implements UseCase<
     return this.projectRepository.findAll(query);
   }
 }
+
+export const LIST_PROJECTS_USE_CASE = 'LIST_PROJECTS_USE_CASE';

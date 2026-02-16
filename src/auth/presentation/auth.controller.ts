@@ -1,20 +1,32 @@
-import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { RegisterUseCase } from '../application/use-cases/register.use-case';
 import {
-  LoginUseCase,
+  Controller,
+  Post,
+  Body,
+  HttpCode,
+  HttpStatus,
+  Inject,
+} from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { REGISTER_USE_CASE } from '../application/use-cases/register.use-case';
+import {
   LoginOutput,
+  LOGIN_USE_CASE,
+  LoginInput,
 } from '../application/use-cases/login.use-case';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { Public } from '../../shared/presentation/decorators/public.decorator';
+import type { UseCase } from '../../shared/application/use-case.interface';
+import { CreateUserProps, User } from '../domain/entities/user.entity';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(
-    private readonly registerUseCase: RegisterUseCase,
-    private readonly loginUseCase: LoginUseCase,
+    @Inject(REGISTER_USE_CASE)
+    private readonly registerUseCase: UseCase<CreateUserProps, User>,
+    @Inject(LOGIN_USE_CASE)
+    private readonly loginUseCase: UseCase<LoginInput, LoginOutput>,
   ) {}
 
   @Public()

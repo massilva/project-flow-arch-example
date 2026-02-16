@@ -27,3 +27,5 @@ export class RegisterUseCase implements UseCase<CreateUserProps, User> {
     });
   }
 }
+
+export const REGISTER_USE_CASE = 'REGISTER_USE_CASE';

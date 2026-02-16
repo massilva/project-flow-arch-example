@@ -18,3 +18,5 @@ export class DeleteProjectUseCase implements UseCase<string, void> {
     await this.projectRepository.delete(id);
   }
 }
+
+export const DELETE_PROJECT_USE_CASE = 'DELETE_PROJECT_USE_CASE';

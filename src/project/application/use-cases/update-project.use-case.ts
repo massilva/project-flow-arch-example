@@ -34,3 +34,5 @@ export class UpdateProjectUseCase implements UseCase<
     });
   }
 }
+
+export const UPDATE_PROJECT_USE_CASE = 'UPDATE_PROJECT_USE_CASE';
